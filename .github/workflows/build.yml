@@ -9,30 +9,15 @@ jobs:
       - name: Checkout Sonic 2 repo
         uses: actions/checkout@v4
 
-      - name: Checkout AS assembler
-        uses: actions/checkout@v4
-        with:
-          repository: Macroassembler-AS/asl-releases
-          ref: upstream
-          path: asl-source
-      
-      - name: Install build tools and 32-bit AS assembler
+      - name: Install Wine
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y build-essential gcc-multilib g++-multilib
-          cd asl-source
-          cp Makefile.def-samples/Makefile.def-x86_64-unknown-linux Makefile.def
-          sed -i 's/gcc/gcc -m32/g' Makefile.def
-          make -j4 binaries
-          sudo cp asl /usr/local/bin/
-          cd ..
-          rm -rf asl-source
+          sudo apt-get install -y wine32 wine64
 
-      - name: Build ROM
+      - name: Build ROM with original win32 tools
         run: |
-          chmod +x build.sh
-          ./build.sh
+          wine cmd /c build.bat
 
       - name: Upload ROM
         uses: actions/upload-artifact@v4
