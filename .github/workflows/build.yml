@@ -9,18 +9,24 @@ jobs:
       - name: Checkout Sonic 2 repo
         uses: actions/checkout@v4
 
-      - name: Install Wine
+      - name: Install Wine & Python Pillow
         run: |
           sudo dpkg --add-architecture i386
           sudo apt-get update
-          sudo apt-get install -y wine32 wine64
+          sudo apt-get install -y wine32 wine64 python3-pil
+
+      - name: Convert Metal Sonic, Titlescreen & Assets
+        run: |
+          python3 split_fast.py
 
       - name: Build ROM with original win32 tools
         run: |
           wine cmd /c build.bat
 
-      - name: Upload ROM
+      - name: Upload ROM & Sprites
         uses: actions/upload-artifact@v4
         with:
           name: sonic2-hack
-          path: s2built.bin
+          path: |
+            s2built.bin
+            metal_titlescreen.png
